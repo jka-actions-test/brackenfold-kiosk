@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
 
-const pages = join(import.meta.dirname, '..', 'files');
+const FOLDER = resolve(import.meta.dirname, '..', 'files');
 
-// normalize() tidies the path up. It doesn't keep anybody inside the folder.
 export async function openFile(name) {
-  return readFileSync(normalize(join(pages, name)), 'utf8');
+  const full = resolve(FOLDER, name);
+  if (!full.startsWith(FOLDER + sep)) throw new Error('outside the folder');
+  return readFile(full, 'utf8');
 }
